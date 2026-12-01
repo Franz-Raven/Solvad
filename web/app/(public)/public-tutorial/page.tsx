@@ -2,6 +2,7 @@
 
 import type { ChangeEvent } from "react";
 import { useEffect, useState, useSyncExternalStore } from "react";
+import { BackButton } from "@/components/backbutton"
 import Link from "next/link";
 import {
   AlertTriangle,
@@ -493,13 +494,8 @@ export default function PublicTutorialPage() {
   return (
     <main className="min-h-screen bg-gradient-to-br from-accent/10 via-background to-accent/5 px-4 py-6 md:px-8">
       <div className="mx-auto max-w-7xl">
-        <Link
-          className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary-foreground"
-          href="/landing"
-        >
-          <ArrowLeft className="h-4 w-4" />
-          Back to landing
-        </Link>
+        <BackButton />
+
 
         <header className="mt-5 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">

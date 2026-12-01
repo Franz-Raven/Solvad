@@ -101,4 +101,24 @@ public class UserController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+
+    @PatchMapping("/me/onboarding")
+    public ResponseEntity<?> markOnboardingSeen(Authentication authentication) {
+        try {
+            userService.markOnboardingSeen((UUID) authentication.getPrincipal());
+            return ResponseEntity.noContent().build();
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
+    @GetMapping("/me/onboarding")
+    public ResponseEntity<Map<String, Boolean>> getOnboardingStatus(Authentication authentication) {
+        UUID userId = (UUID) authentication.getPrincipal();
+        boolean seen = userService.hasSeenOnboarding(userId);
+        return ResponseEntity.ok(Map.of("onboardingPromptSeen", seen));
+    }
+
+
+
 }

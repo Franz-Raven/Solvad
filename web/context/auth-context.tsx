@@ -6,6 +6,8 @@ import type { User, UserRole } from "@/types/auth";
 import { performLogout } from "@/lib/auth-utils";
 import { getMyProfile as getSeekerProfile } from "@/app/(authed)/profile/api/seeker";
 import { getMyProfile as getSolverProfile } from "@/app/(authed)/profile/api/solver";
+import { apiRequest } from "@/lib/api";
+import { getOnboardingStatus } from "@/lib/onboarding";
 
 type AuthContextValue = {
   user: User | null;
@@ -39,6 +41,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const userRole = localStorage.getItem("userRole") as UserRole | null;
 
         if (token && userId && userEmail && userRole) {
+            const { onboardingPromptSeen } = await getOnboardingStatus().catch(() => ({
+              onboardingPromptSeen: false,
+            }));
+
           // Set basic user info first
           const basicUser: User = {
             id: userId,
@@ -46,6 +52,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             firstName: "",
             lastName: "",
             role: userRole,
+            onboardingPromptSeen: Boolean(onboardingPromptSeen),
           };
           
           setUser(basicUser);
