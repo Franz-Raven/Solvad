@@ -7,6 +7,7 @@ export interface AuthResponse {
   role: UserRole;
   profileUrl?: string;
   profileComplete?: boolean;
+  onboardingPromptSeen?: boolean;
 }
 
 export interface User {
@@ -19,6 +20,7 @@ export interface User {
   degreeProgram?: string;
   organizationName?: string;
   profileUrl?: string;
+  onboardingPromptSeen?: boolean;
 }
 
 // Common registration fields
