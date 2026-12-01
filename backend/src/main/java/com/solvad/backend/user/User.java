@@ -40,7 +40,10 @@ public class User {
 
     @Column(name = "is_verified", nullable = false)
     private boolean isVerified = false;
-    
+
+    @Column(name = "onboardingprompt_seen", nullable = false)
+    private boolean onboardingPromptSeen = false;
+
     public User() {
     }
 
@@ -121,4 +124,13 @@ public class User {
     public void setProfileUrl(String profileUrl) {
         this.profileUrl = profileUrl;
     }
+
+    public boolean getOnboardingPromptSeen() {
+        return onboardingPromptSeen;
+    }
+
+    public void setOnboardingPromptSeen(boolean onboardingPromptSeen) {
+        this.onboardingPromptSeen = onboardingPromptSeen;
+    }
+
 }

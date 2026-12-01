@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collections;
 import java.util.Optional;
@@ -41,4 +42,15 @@ public class UserService {
                 .authorities(Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + user.getRole().name())))
                 .build();
     }
+
+    @Transactional
+    public void markOnboardingSeen(UUID userId) {
+        userRepository.findById(userId).ifPresent(user -> {
+            if (!user.getOnboardingPromptSeen()) {
+                user.setOnboardingPromptSeen(true);
+                userRepository.save(user);
+            }
+        });
+    }
+
 }

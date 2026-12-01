@@ -101,4 +101,15 @@ public class UserController {
             return ResponseEntity.badRequest().body(e.getMessage());
         }
     }
+
+    @PatchMapping("/me/onboarding")
+    public ResponseEntity<?> markOnboardingSeen(Authentication authentication) {
+        try {
+            userService.markOnboardingSeen((UUID) authentication.getPrincipal());
+            return ResponseEntity.noContent().build();
+        } catch (Exception e) {
+            return ResponseEntity.badRequest().body(e.getMessage());
+        }
+    }
+
 }
