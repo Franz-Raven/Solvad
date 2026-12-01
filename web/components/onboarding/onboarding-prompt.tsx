@@ -3,10 +3,8 @@
 import { Compass } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import type { OnboardingState } from "@/lib/onboarding/types";
 
 type Props = {
-  state: OnboardingState;
   onStart: () => void;
   onSkip: () => void;
   onDismiss: () => void;
@@ -21,7 +19,7 @@ export function OnboardingPrompt({ onStart, onSkip, onDismiss, busy }: Props) {
       </div>
       <h2 className="text-lg font-bold text-foreground">New here?</h2>
       <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-        Take a quick tour of the five main Solvad flows. It takes about two minutes.
+        Take a quick tour of the main Solvad flows. It takes about three minutes.
       </p>
       <div className="mt-4 flex flex-col gap-2">
         <Button disabled={busy} onClick={onStart} variant="secondary">

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { AlertTriangle, ArrowLeft, CheckCircle2, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { BackButton } from "@/components/backbutton";
 
 import { FLOW_LABELS, type DemoTab, type Notice } from "./tutorial-model";
 import { useTutorialState } from "./tutorial-state";
@@ -54,15 +55,7 @@ function useTutorialHeaderState() {
 }
 
 export function TutorialBackLink() {
-  return (
-    <Link
-      className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-primary-foreground"
-      href="/landing"
-    >
-      <ArrowLeft className="h-4 w-4" />
-      Back to landing
-    </Link>
-  );
+  return <BackButton />;
 }
 
 export function DemoNotice({ notice, onDismiss }: { notice: Notice | null; onDismiss: () => void }) {
