@@ -30,7 +30,7 @@ export function OnboardingPrompt({ onStart, onSkip, onDismiss, busy }: Props) {
             Skip for now
           </Button>
           <Button className="flex-1" disabled={busy} onClick={onDismiss} variant="ghost">
-            Don&apos;t show again
+            Don't show again
           </Button>
         </div>
       </div>
