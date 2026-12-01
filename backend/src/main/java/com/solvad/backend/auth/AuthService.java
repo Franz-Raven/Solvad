@@ -289,6 +289,7 @@ public class AuthService {
                 user.getProfileUrl());
         response.setProfileComplete(
                 user.getRole() != Role.SOLVER || solverProfileRepository.existsByUserId(user.getId()));
+        response.setOnboardingPromptSeen(user.getOnboardingPromptSeen());
         return response;
     }
 

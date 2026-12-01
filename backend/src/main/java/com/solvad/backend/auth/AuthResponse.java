@@ -11,6 +11,7 @@ public class AuthResponse {
     private Role role;
     private String profileUrl;
     private boolean profileComplete = true;
+    private boolean onboardingPromptSeen;
 
     public AuthResponse() {
     }
@@ -76,5 +77,13 @@ public class AuthResponse {
 
     public void setProfileComplete(boolean profileComplete) {
         this.profileComplete = profileComplete;
+    }
+
+    public boolean isOnboardingPromptSeen() {
+        return onboardingPromptSeen;
+    }
+
+    public void setOnboardingPromptSeen(boolean onboardingPromptSeen) {
+        this.onboardingPromptSeen = onboardingPromptSeen;
     }
 }
