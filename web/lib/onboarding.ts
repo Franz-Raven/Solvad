@@ -5,3 +5,8 @@ export async function markOnboardingSeen(): Promise<void> {
         method: "PATCH",
     });
 }
+
+export async function getOnboardingStatus(): Promise<{ onboardingPromptSeen: boolean }> {
+    return apiRequest<{ onboardingPromptSeen: boolean }>("/users/me/onboarding");
+}
+
