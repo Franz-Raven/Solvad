@@ -112,4 +112,13 @@ public class UserController {
         }
     }
 
+    @GetMapping("/me/onboarding")
+    public ResponseEntity<Map<String, Boolean>> getOnboardingStatus(Authentication authentication) {
+        UUID userId = (UUID) authentication.getPrincipal();
+        boolean seen = userService.hasSeenOnboarding(userId);
+        return ResponseEntity.ok(Map.of("onboardingPromptSeen", seen));
+    }
+
+
+
 }

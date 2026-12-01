@@ -53,4 +53,8 @@ public class UserService {
         });
     }
 
+    public boolean hasSeenOnboarding(UUID userId) {
+        return userRepository.hasSeenOnboarding(userId);
+    }
+
 }
