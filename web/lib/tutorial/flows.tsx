@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 
 import { InsightsDuplicates, InsightsGap, InsightsUnique } from "./mocks/insights";
 import { ProblemScopePreview } from "./mocks/post-problem";
-import { ProposalReject } from "./mocks/proposals";
 import { SolutionOpen } from "./mocks/solutions";
 import { WorkspaceTerminate } from "./mocks/workspaces";
 
@@ -28,7 +27,7 @@ export const FLOWS: Record<string, FlowStep[]> = {
     { tab: "Pending Proposals", title: "Open the proposals queue", body: "Every solver request lands here, grouped by the sub-problem they want to work on.", target: '[data-tour="tab-proposals"]' },
     { tab: "Pending Proposals", title: "Review by sub-problem", body: "Filter the sidebar, then open a request to read the solver's approach and supporting files.", target: '[data-tour="proposals-list"]' },
     { tab: "Pending Proposals", title: "Approve a proposal", body: "Approving creates an active workspace immediately. Capacity is enforced per sub-problem.", target: '[data-tour="proposal-approve"]' },
-    { tab: "Pending Proposals", title: "Reject a proposal", body: "Rejecting closes the request. This preview adds a required reason so the solver knows what to improve.", target: '[data-tour="proposal-reject"]', render: ProposalReject },
+    { tab: "Pending Proposals", title: "Reject a proposal", body: "Rejecting closes the request and marks the proposal as rejected.", target: '[data-tour="proposal-reject"]' },
   ],
   "active-workspaces": [
     { tab: "Active Workspaces", title: "Open the workspace board", body: "Approved solvers appear here with their current status and sub-problem.", target: '[data-tour="tab-workspace"]' },
