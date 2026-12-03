@@ -178,7 +178,9 @@ export default function PublicTutorialPage() {
   ]);
 
   const [proposals, setProposals] = useState<Proposal[]>(INITIAL_PROPOSALS);
-  const [selectedProposalId, setSelectedProposalId] = useState<string | null>(null);
+  const [selectedProposalId, setSelectedProposalId] = useState<string | null>(
+    INITIAL_PROPOSALS[0]?.id ?? null,
+  );
 
   const [workspaces, setWorkspaces] = useState<Workspace[]>(INITIAL_WORKSPACES);
   const [terminatingId, setTerminatingId] = useState<string | null>(null);
