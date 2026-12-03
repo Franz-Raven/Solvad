@@ -99,41 +99,8 @@ export function ProposalApprove() {
           </span>
           <div className="flex gap-2">
             <MockButton tone="ghost">Reject</MockButton>
-            <MockButton>Approve &amp; Create Workspace</MockButton>
+            <MockButton>Approve & Create Workspace</MockButton>
           </div>
-        </div>
-      </MockCard>
-    </MockShell>
-  );
-}
-
-export function ProposalReject() {
-  return (
-    <MockShell>
-      <MockCard className="space-y-2.5">
-        <div className="flex items-center gap-2">
-          <Avatar initials="JK" />
-          <div className="flex-1">
-            <p className="text-[12px] font-bold text-foreground">Joseph Kariuki</p>
-            <p className="text-[10px] text-muted-foreground">Hardware · Power circuit</p>
-          </div>
-          <Badge tone="rose">Rejecting</Badge>
-        </div>
-        <div>
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-bold text-foreground">Reason for Rejection</p>
-            <span className="text-[9px] font-bold uppercase tracking-wider text-destructive">
-              Required
-            </span>
-          </div>
-          <div className="mt-1 min-h-14 rounded-lg border border-destructive/30 bg-destructive/10 p-2 text-[10px] text-muted-foreground">
-            The proposed regulator is over the $40 unit budget. Please revise the power design and
-            resubmit.
-          </div>
-        </div>
-        <div className="flex justify-end gap-2">
-          <MockButton tone="ghost">Cancel</MockButton>
-          <MockButton tone="danger">Confirm Reject</MockButton>
         </div>
       </MockCard>
     </MockShell>

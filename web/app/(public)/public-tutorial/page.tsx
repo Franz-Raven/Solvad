@@ -178,9 +178,9 @@ export default function PublicTutorialPage() {
   ]);
 
   const [proposals, setProposals] = useState<Proposal[]>(INITIAL_PROPOSALS);
-  const [selectedProposalId, setSelectedProposalId] = useState<string | null>(null);
-  const [proposalRejecting, setProposalRejecting] = useState(false);
-  const [proposalRejectionReason, setProposalRejectionReason] = useState("");
+  const [selectedProposalId, setSelectedProposalId] = useState<string | null>(
+    INITIAL_PROPOSALS[0]?.id ?? null,
+  );
 
   const [workspaces, setWorkspaces] = useState<Workspace[]>(INITIAL_WORKSPACES);
   const [terminatingId, setTerminatingId] = useState<string | null>(null);
@@ -341,8 +341,6 @@ export default function PublicTutorialPage() {
           ],
     );
     setSelectedProposalId(null);
-    setProposalRejecting(false);
-    setProposalRejectionReason("");
     setNotice({
       tone: "success",
       title: "Proposal approved and workspace created!",
@@ -351,22 +349,14 @@ export default function PublicTutorialPage() {
   };
 
   const rejectProposal = (id: string) => {
-    const reason = proposalRejectionReason.trim();
-
-    if (!reason) return;
-
     setProposals((current) =>
-      current.map((item) =>
-        item.id === id ? { ...item, status: "rejected", decisionReason: reason } : item,
-      ),
+      current.map((item) => (item.id === id ? { ...item, status: "rejected" } : item)),
     );
     setSelectedProposalId(null);
-    setProposalRejecting(false);
-    setProposalRejectionReason("");
     setNotice({
       tone: "success",
       title: "Proposal rejected successfully.",
-      message: "The solver was notified and the request was closed.",
+      message: "The request was closed and marked as rejected.",
     });
   };
 
@@ -930,79 +920,35 @@ export default function PublicTutorialPage() {
                                 </p>
                               </div>
 
-                              {!proposalRejecting ? (
-                                <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-                                  <Button
-                                    className={highlight("proposal-reject")}
-                                    data-tour="proposal-reject"
-                                    onClick={() => {
-                                      setProposalRejecting(true);
-                                      setProposalRejectionReason("");
-                                    }}
-                                    size="sm"
-                                    variant="destructive"
-                                  >
-                                    Reject Proposal
-                                  </Button>
-                                  <Button
-                                    className={highlight("proposal-approve")}
-                                    data-tour="proposal-approve"
-                                    onClick={() => approveProposal(proposal.id)}
-                                    size="sm"
-                                  >
-                                    Approve & Create Workspace
-                                  </Button>
-                                </div>
-                              ) : (
-                                <div className="space-y-2 rounded-xl border border-destructive/20 bg-destructive/5 p-4">
-                                  <div className="flex items-center justify-between">
-                                    <label className="text-sm font-bold text-foreground">
-                                      Reason for Rejection
-                                    </label>
-                                    <span className="text-[10px] font-bold uppercase tracking-wider text-destructive">
-                                      Required
-                                    </span>
-                                  </div>
-                                  <textarea
-                                    className="min-h-20 w-full resize-none rounded-lg border border-border bg-background p-3 text-sm text-foreground focus:border-destructive focus:outline-none focus:ring-2 focus:ring-destructive/20"
-                                    onChange={(event) =>
-                                      setProposalRejectionReason(event.target.value)
-                                    }
-                                    placeholder="Explain what is missing so the solver can improve and resubmit..."
-                                    value={proposalRejectionReason}
-                                  />
-                                  <div className="flex justify-end gap-2">
-                                    <Button
-                                      onClick={() => {
-                                        setProposalRejecting(false);
-                                        setProposalRejectionReason("");
-                                      }}
-                                      size="sm"
-                                      variant="outline"
-                                    >
-                                      Cancel
-                                    </Button>
-                                    <Button
-                                      disabled={!proposalRejectionReason.trim()}
-                                      onClick={() => rejectProposal(proposal.id)}
-                                      size="sm"
-                                      variant="destructive"
-                                    >
-                                      Confirm Reject
-                                    </Button>
-                                  </div>
-                                </div>
-                              )}
+                              <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                                <Button
+                                  className={highlight("proposal-reject")}
+                                  data-tour="proposal-reject"
+                                  onClick={() => rejectProposal(proposal.id)}
+                                  size="sm"
+                                  variant="destructive"
+                                >
+                                  Reject Proposal
+                                </Button>
+                                <Button
+                                  className={highlight("proposal-approve")}
+                                  data-tour="proposal-approve"
+                                  onClick={() => approveProposal(proposal.id)}
+                                  size="sm"
+                                >
+                                  Approve & Create Workspace
+                                </Button>
+                              </div>
                             </div>
                           )}
 
-                          {proposal.status === "rejected" && proposal.decisionReason && (
+                          {proposal.status === "rejected" && (
                             <div className="bg-destructive/5 p-4">
                               <p className="text-[10px] font-bold uppercase tracking-wider text-destructive">
-                                Rejection reason
+                                Request closed
                               </p>
                               <p className="mt-1 text-sm text-muted-foreground">
-                                {proposal.decisionReason}
+                                This proposal was rejected and the request is now closed.
                               </p>
                             </div>
                           )}

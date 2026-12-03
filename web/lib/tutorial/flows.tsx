@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 
 import { InsightsDuplicates, InsightsGap, InsightsUnique } from "./mocks/insights";
 import { ProblemScopePreview } from "./mocks/post-problem";
-import { ProposalReject } from "./mocks/proposals";
 import { SolutionOpen } from "./mocks/solutions";
 import { WorkspaceTerminate } from "./mocks/workspaces";
 
@@ -17,10 +16,10 @@ export type FlowStep = {
 export const FLOWS: Record<string, FlowStep[]> = {
   "post-problem": [
     { tab: "Post New Problem", title: "Start with a clear title", body: "This becomes the headline solvers see in their feed. Keep it short and specific.", target: '[data-tour="problem-title"]' },
-    { tab: "Post New Problem", title: "Set the industry context", body: "Explain the current situation, who is affected, and why this problem matters now.", target: '[data-tour="problem-background"]' },
-    { tab: "Post New Problem", title: "State the core problem", body: "One unambiguous paragraph is enough. This is the statement solvers will respond to.", target: '[data-tour="problem-primary"]' },
-    { tab: "Post New Problem", title: "Define what success looks like", body: "List measurable outcomes so solvers know exactly what they need to achieve.", target: '[data-tour="problem-objectives"]' },
-    { tab: "Post New Problem", title: "Set the boundaries", body: "Add budget, timeline, and technical limits that the solution must respect.", target: '[data-tour="problem-constraints"]' },
+    { tab: "Post New Problem", title: "Set the industry context", body: "Explain the current situation, who is affected, and why this problem matters now.", target: "#backgroundContext" },
+    { tab: "Post New Problem", title: "State the core problem", body: "One unambiguous paragraph is enough. This is the statement solvers will respond to.", target: "#primaryStatement" },
+    { tab: "Post New Problem", title: "Define what success looks like", body: "List measurable outcomes so solvers know exactly what they need to achieve.", target: "#objectives" },
+    { tab: "Post New Problem", title: "Set the boundaries", body: "Add budget, timeline, and technical limits that the solution must respect.", target: "#constraints" },
     { tab: "Post New Problem", title: "Route it to the right program", body: "Choose the academic program best suited to solve this challenge.", target: '[data-tour="problem-program"]' },
     { tab: "Post New Problem", title: "Let AI structure the work", body: "Analyze the problem to generate editable, department-focused sub-tasks before publishing.", target: '[data-tour="problem-analyze"]', render: ProblemScopePreview },
   ],
@@ -28,7 +27,7 @@ export const FLOWS: Record<string, FlowStep[]> = {
     { tab: "Pending Proposals", title: "Open the proposals queue", body: "Every solver request lands here, grouped by the sub-problem they want to work on.", target: '[data-tour="tab-proposals"]' },
     { tab: "Pending Proposals", title: "Review by sub-problem", body: "Filter the sidebar, then open a request to read the solver's approach and supporting files.", target: '[data-tour="proposals-list"]' },
     { tab: "Pending Proposals", title: "Approve a proposal", body: "Approving creates an active workspace immediately. Capacity is enforced per sub-problem.", target: '[data-tour="proposal-approve"]' },
-    { tab: "Pending Proposals", title: "Reject a proposal", body: "Rejecting closes the request. This preview adds a required reason so the solver knows what to improve.", target: '[data-tour="proposal-reject"]', render: ProposalReject },
+    { tab: "Pending Proposals", title: "Reject a proposal", body: "Rejecting closes the request and marks the proposal as rejected.", target: '[data-tour="proposal-reject"]' },
   ],
   "active-workspaces": [
     { tab: "Active Workspaces", title: "Open the workspace board", body: "Approved solvers appear here with their current status and sub-problem.", target: '[data-tour="tab-workspace"]' },
