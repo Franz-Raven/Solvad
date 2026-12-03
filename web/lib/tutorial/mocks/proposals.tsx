@@ -99,12 +99,10 @@ export function ProposalApprove() {
           </span>
           <div className="flex gap-2">
             <MockButton tone="ghost">Reject</MockButton>
-            <MockButton>Approve &amp; Create Workspace</MockButton>
+            <MockButton>Approve & Create Workspace</MockButton>
           </div>
         </div>
       </MockCard>
     </MockShell>
   );
 }
-
-export function ProposalApprove() {
