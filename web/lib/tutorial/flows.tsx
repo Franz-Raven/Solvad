@@ -17,10 +17,10 @@ export type FlowStep = {
 export const FLOWS: Record<string, FlowStep[]> = {
   "post-problem": [
     { tab: "Post New Problem", title: "Start with a clear title", body: "This becomes the headline solvers see in their feed. Keep it short and specific.", target: '[data-tour="problem-title"]' },
-    { tab: "Post New Problem", title: "Set the industry context", body: "Explain the current situation, who is affected, and why this problem matters now.", target: '[data-tour="problem-background"]' },
-    { tab: "Post New Problem", title: "State the core problem", body: "One unambiguous paragraph is enough. This is the statement solvers will respond to.", target: '[data-tour="problem-primary"]' },
-    { tab: "Post New Problem", title: "Define what success looks like", body: "List measurable outcomes so solvers know exactly what they need to achieve.", target: '[data-tour="problem-objectives"]' },
-    { tab: "Post New Problem", title: "Set the boundaries", body: "Add budget, timeline, and technical limits that the solution must respect.", target: '[data-tour="problem-constraints"]' },
+    { tab: "Post New Problem", title: "Set the industry context", body: "Explain the current situation, who is affected, and why this problem matters now.", target: "#backgroundContext" },
+    { tab: "Post New Problem", title: "State the core problem", body: "One unambiguous paragraph is enough. This is the statement solvers will respond to.", target: "#primaryStatement" },
+    { tab: "Post New Problem", title: "Define what success looks like", body: "List measurable outcomes so solvers know exactly what they need to achieve.", target: "#objectives" },
+    { tab: "Post New Problem", title: "Set the boundaries", body: "Add budget, timeline, and technical limits that the solution must respect.", target: "#constraints" },
     { tab: "Post New Problem", title: "Route it to the right program", body: "Choose the academic program best suited to solve this challenge.", target: '[data-tour="problem-program"]' },
     { tab: "Post New Problem", title: "Let AI structure the work", body: "Analyze the problem to generate editable, department-focused sub-tasks before publishing.", target: '[data-tour="problem-analyze"]', render: ProblemScopePreview },
   ],
