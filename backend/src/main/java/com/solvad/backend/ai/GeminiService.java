@@ -7,7 +7,6 @@ import com.solvad.backend.problem.scope.GenerateScopeResponse;
 import com.solvad.backend.problem.subtask.SubtaskResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
@@ -74,15 +73,17 @@ public class GeminiService {
             + "- Size each sub-problem for one capstone team: about 3-5 core deliverables. Narrow a sub-problem that bundles many unrelated deliverables; merge a part that is too small to be a capstone on its own.\n"
             + "- departmentFocus is the program whose students would do that sub-problem's work, written with the EXACT name from the program list. Use the Target Academic Program when it fits the work; otherwise use the best-fitting program (e.g. hardware, firmware and enclosures fit BS Computer Engineering or BS Electronics Engineering).\n";
 
-    @Value("${gemini.key}")
-    private String geminiApiKey;
+    private static final String GEMINI_URL =
+            "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent";
 
     private final RestTemplate restTemplate;
     private final ObjectMapper objectMapper;
+    private final GeminiKeyPool keyPool;
 
-    public GeminiService(RestTemplate restTemplate, ObjectMapper objectMapper) {
+    public GeminiService(RestTemplate restTemplate, ObjectMapper objectMapper, GeminiKeyPool keyPool) {
         this.restTemplate = restTemplate;
         this.objectMapper = objectMapper;
+        this.keyPool = keyPool;
     }
 
     public GenerateScopeResponse generateSubtasks(String title, String backgroundContext,
@@ -115,7 +116,7 @@ public class GeminiService {
             parsed = parseGeminiResponse(geminiResponse);
         } catch (RuntimeException e) {
             // Log only the exception type: RestClientException messages can contain the
-            // request URL, which carries the API key as a query parameter.
+            // request URL and response details.
             log.warn("Gemini scope generation failed: {}", e.getClass().getName());
             throw new AiServiceUnavailableException("AI scoping service is currently unavailable.", e);
         }
@@ -282,12 +283,6 @@ public class GeminiService {
     }
 
     private String callGeminiAPI(String prompt, List<MultipartFile> attachments) {
-        // Use gemini-1.5-flash for multimodal support (handles images, PDFs, Word docs, etc.)
-        String url = "https://generativelanguage.googleapis.com/v1/models/gemini-2.5-flash:generateContent?key=" + geminiApiKey;
-
-        HttpHeaders headers = new HttpHeaders();
-        headers.setContentType(MediaType.APPLICATION_JSON);
-
         // Build parts array - start with text prompt
         List<Map<String, Object>> parts = new ArrayList<>();
         parts.add(Map.of("text", prompt));
@@ -320,10 +315,16 @@ public class GeminiService {
             )
         );
 
-        HttpEntity<Map<String, Object>> request = new HttpEntity<>(requestBody, headers);
-
+        // gemini-2.5-flash is multimodal (images, PDFs, Word docs, etc.). The key goes in a header,
+        // not the URL, so it cannot leak through exception messages that include the request URL.
+        // The pool retries with the next key when Google rejects one for quota or rate limits.
         @SuppressWarnings("unchecked")
-        Map<String, Object> response = restTemplate.postForObject(url, request, Map.class);
+        Map<String, Object> response = keyPool.execute(apiKey -> {
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.set("x-goog-api-key", apiKey);
+            return restTemplate.postForObject(GEMINI_URL, new HttpEntity<>(requestBody, headers), Map.class);
+        });
 
         if (response != null && response.containsKey("candidates")) {
             @SuppressWarnings("unchecked")
