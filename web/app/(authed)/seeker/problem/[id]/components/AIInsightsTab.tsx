@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useRef, useState } from "react";
+import { ArrowLeft } from "lucide-react";
 import { fetchSimilarityInsights } from "@/app/(authed)/seeker/problem/[id]/api/similarity";
 import type { SimilarityMatch } from "@/types/similarity";
 import SimilarityWarningCard from "./SimilarityWarningCard";
@@ -9,20 +10,24 @@ import GapAnalysisView from "./GapAnalysisView";
 
 interface AIInsightsTabProps {
   problemId: string;
+  problemTitle?: string;
 }
 
-export default function AIInsightsTab({ problemId }: AIInsightsTabProps) {
+export default function AIInsightsTab({ problemId, problemTitle }: AIInsightsTabProps) {
   const [loading, setLoading] = useState(true);
   const [hasDuplicates, setHasDuplicates] = useState(false);
   const [similarProjects, setSimilarProjects] = useState<SimilarityMatch[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const [selectedHistoricalId, setSelectedHistoricalId] = useState<string | null>(null);
+  // Report view: set while comparing against one similar problem.
+  const [comparing, setComparing] = useState<SimilarityMatch | null>(null);
   const [gapAnalysis, setGapAnalysis] = useState<GapAnalysisResponse | null>(null);
   const [gapLoading, setGapLoading] = useState(false);
   const [gapError, setGapError] = useState<string | null>(null);
   const [gapRefreshing, setGapRefreshing] = useState(false);
 
+  // Ignores responses for a comparison the user already left (Back, or a different Compare).
+  const requestSeq = useRef(0);
 
   useEffect(() => {
     fetchSimilarity();
@@ -44,41 +49,101 @@ export default function AIInsightsTab({ problemId }: AIInsightsTabProps) {
     }
   };
 
-  const handleSelectProblem = (id: string) => {
-    setSelectedHistoricalId(id);
-    // Clear previous gap analysis when selection changes
-    setGapAnalysis(null);
+  const loadGapAnalysis = async (historicalId: string, refresh = false) => {
+    const seq = ++requestSeq.current;
     setGapError(null);
-  };
+    if (refresh) setGapRefreshing(true);
+    else setGapLoading(true);
 
-  const handleViewGapAnalysis = async () => {
-    if (!selectedHistoricalId) return;
-
-    setGapLoading(true);
-    setGapError(null);
     try {
-      const result = await fetchGapAnalysis(problemId, selectedHistoricalId);
-      setGapAnalysis(result);
+      const result = await fetchGapAnalysis(problemId, historicalId, refresh);
+      if (seq === requestSeq.current) setGapAnalysis(result);
     } catch (err) {
-      setGapError(err instanceof Error ? err.message : "Failed to load gap analysis");
+      if (seq === requestSeq.current) {
+        setGapError(err instanceof Error ? err.message : "Failed to load gap analysis");
+      }
     } finally {
-      setGapLoading(false);
+      if (seq === requestSeq.current) {
+        setGapLoading(false);
+        setGapRefreshing(false);
+      }
     }
   };
 
-  const handleRefreshAnalysis = async () => {
-  if (!selectedHistoricalId) return;
-  setGapRefreshing(true);
-  setGapError(null);
-  try {
-    const result = await fetchGapAnalysis(problemId, selectedHistoricalId, true);
-    setGapAnalysis(result);
-  } catch (err) {
-    setGapError(err instanceof Error ? err.message : "Failed to refresh analysis");
-  } finally {
+  const handleCompare = (historicalId: string) => {
+    const match = similarProjects.find((p) => p.HistoricalProblemId === historicalId);
+    if (!match) return;
+    setComparing(match);
+    setGapAnalysis(null);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    loadGapAnalysis(historicalId);
+  };
+
+  const handleBack = () => {
+    requestSeq.current++; // drop any in-flight result
+    setComparing(null);
+    setGapAnalysis(null);
+    setGapError(null);
+    setGapLoading(false);
     setGapRefreshing(false);
+  };
+
+  if (comparing) {
+    return (
+      <div className="space-y-6">
+        <button
+          onClick={handleBack}
+          className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium text-gray-600 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 hover:text-accent transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to Similar Problems
+        </button>
+
+        {gapLoading && (
+          <div className="flex flex-col items-center justify-center min-h-[50vh]">
+            <div className="w-16 h-16 border-4 border-secondary border-t-transparent rounded-full animate-spin mb-6"></div>
+            <h2 className="text-2xl font-bold text-foreground mb-2">Comparing Problems...</h2>
+            <p className="text-muted-foreground text-center max-w-md">
+              AI is comparing your problem with &ldquo;{comparing.HistoricalTitle}&rdquo; feature by feature.
+              This can take up to a minute.
+            </p>
+          </div>
+        )}
+
+        {!gapLoading && gapError && (
+          <div className="bg-red-50 border border-red-200 rounded-lg p-6 text-center">
+            <p className="text-red-700 font-medium">Gap analysis is unavailable right now.</p>
+            <p className="text-sm text-red-600 mt-1">{gapError}</p>
+            <div className="mt-4 flex justify-center gap-3">
+              <button
+                onClick={handleBack}
+                className="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors"
+              >
+                Back
+              </button>
+              <button
+                onClick={() => loadGapAnalysis(comparing.HistoricalProblemId)}
+                className="px-4 py-2 bg-accent text-white rounded-lg hover:bg-secondary transition-colors"
+              >
+                Try Again
+              </button>
+            </div>
+          </div>
+        )}
+
+        {!gapLoading && !gapError && gapAnalysis && (
+          <GapAnalysisView
+            data={gapAnalysis}
+            newProblemTitle={problemTitle}
+            historicalTitle={comparing.HistoricalTitle}
+            similarityPercentage={comparing.SimilarityPercentage}
+            onRefresh={() => loadGapAnalysis(comparing.HistoricalProblemId, true)}
+            isRefreshing={gapRefreshing}
+          />
+        )}
+      </div>
+    );
   }
-};
 
   if (loading) {
     return (
@@ -174,54 +239,23 @@ export default function AIInsightsTab({ problemId }: AIInsightsTabProps) {
             <p className="text-sm text-gray-700">
               Found {similarProjects.length} project
               {similarProjects.length > 1 ? "s" : ""} with ≥60% semantic
-              similarity. Review these before proceeding to ensure your problem
-              is unique.
+              similarity. Press <strong>Compare</strong> on a project to see a
+              side-by-side gap analysis.
             </p>
           </div>
         </div>
       </div>
 
-      {similarProjects.map((project) => (
+      {similarProjects.map((project, index) => (
         <SimilarityWarningCard
           key={project.HistoricalProblemId}
           HistoricalProblemId={project.HistoricalProblemId}
           HistoricalTitle={project.HistoricalTitle}
           SimilarityPercentage={project.SimilarityPercentage}
-          isSelected={selectedHistoricalId === project.HistoricalProblemId}
-            onSelect={handleSelectProblem}
+          onCompare={handleCompare}
+          compareTourId={index === 0 ? "insights-gap" : undefined}
         />
       ))}
-
-      <div className="mt-6 flex justify-end">
-          <button
-            onClick={handleViewGapAnalysis}
-            disabled={!selectedHistoricalId || gapLoading}
-            data-tour="insights-gap"
-            className={`px-6 py-2 rounded-lg font-semibold transition-colors ${
-              !selectedHistoricalId || gapLoading
-                ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                : "bg-accent hover:bg-secondary text-white"
-            }`}
-          >
-            {gapLoading ? "Analyzing..." : "View Gap Analysis"}
-          </button>
-        </div>
-
-        {gapError && (
-          <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded-lg text-red-700">
-            {gapError}
-          </div>
-        )}
-
-        {gapAnalysis && (
-          <div className="mt-8 border-t pt-6">
-            <GapAnalysisView
-              data={gapAnalysis}
-              onRefresh={handleRefreshAnalysis}
-              isRefreshing={gapRefreshing}
-            />
-          </div>
-        )}
     </div>
   );
 }
