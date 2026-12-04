@@ -115,9 +115,8 @@ public class GeminiService {
             String geminiResponse = callGeminiAPI(prompt, attachments);
             parsed = parseGeminiResponse(geminiResponse);
         } catch (RuntimeException e) {
-            // Log only the exception type: RestClientException messages can contain the
-            // request URL and response details.
-            log.warn("Gemini scope generation failed: {}", e.getClass().getName());
+            // Safe to log messages: the API key travels in a header, never in the URL or body.
+            log.warn("Gemini scope generation failed: {}", describeFailure(e));
             throw new AiServiceUnavailableException("AI scoping service is currently unavailable.", e);
         }
 
@@ -131,6 +130,20 @@ public class GeminiService {
 
         log.info("Successfully parsed {} subtasks from Gemini response", parsed.getGeneratedSubtasks().size());
         return parsed;
+    }
+
+    /** Exception chain as "Type: message <- CauseType: message", each message capped in length. */
+    private static String describeFailure(Throwable e) {
+        StringBuilder out = new StringBuilder();
+        for (Throwable t = e; t != null && out.length() < 2000; t = t.getCause()) {
+            if (!out.isEmpty()) {
+                out.append(" <- ");
+            }
+            String message = String.valueOf(t.getMessage()).replaceAll("\\s+", " ");
+            out.append(t.getClass().getName()).append(": ")
+                    .append(message, 0, Math.min(message.length(), 500));
+        }
+        return out.toString();
     }
 
     private String buildPrompt(String title, String backgroundContext, String primaryStatement,
