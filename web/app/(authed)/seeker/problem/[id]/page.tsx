@@ -363,7 +363,7 @@ function ProblemDetailContent() {
           {activeTab === "workspace" && <WorkspaceTab problem={problem} onProblemUpdate={setProblem} onLocateInTree={locateInTree} />}
           {activeTab === "review" && <ReviewSolutionsTab problem={problem} />}
           {activeTab === "tree" && <SolutionTreeTab problemId={problemId} highlightedAttemptId={highlightedNodeId} />}
-          {activeTab === "insights" && <AIInsightsTab problemId={problemId} />}
+          {activeTab === "insights" && <AIInsightsTab problemId={problemId} problemTitle={problem.title} />}
           {activeTab === "history" && <AuditTimelineTab problemId={problemId} />}
           {activeTab === "settings" && <SettingsTab problem={problem} onDelete={() => { setActionError(null); setModalMode("delete"); }} />}
         </div>

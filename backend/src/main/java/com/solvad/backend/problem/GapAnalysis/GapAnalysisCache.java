@@ -39,6 +39,14 @@ public class GapAnalysisCache {
     @Column(columnDefinition = "TEXT")
     private String recommendation;
 
+    // Added for the side-by-side report. Nullable: rows cached before these columns existed
+    // have NULL here and are regenerated once on next view.
+    @Column(name = "feature_comparison", columnDefinition = "TEXT")
+    private String featureComparison;  // JSON array of {feature, inNewProblem, inHistoricalProblem}
+
+    @Column(name = "feature_similarities", columnDefinition = "TEXT")
+    private String featureSimilarities;  // JSON array stored as text
+
     public GapAnalysisCache() {}
 
     public GapAnalysisCache(UUID sourceProblemId, UUID matchedHistoricalProblemId,
@@ -94,4 +102,12 @@ public class GapAnalysisCache {
     public String getRecommendation() { return recommendation; }
 
     public void setRecommendation(String recommendation) { this.recommendation = recommendation; }
+
+    public String getFeatureComparison() { return featureComparison; }
+
+    public void setFeatureComparison(String featureComparison) { this.featureComparison = featureComparison; }
+
+    public String getFeatureSimilarities() { return featureSimilarities; }
+
+    public void setFeatureSimilarities(String featureSimilarities) { this.featureSimilarities = featureSimilarities; }
 }
