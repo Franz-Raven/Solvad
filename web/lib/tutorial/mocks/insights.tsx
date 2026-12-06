@@ -11,7 +11,7 @@ export function InsightsDuplicates() {
           <div>
             <p className="text-[11px] font-bold text-foreground">Similar Problems Detected</p>
             <p className="text-[9px] text-muted-foreground">
-              1 historical project with ≥60% semantic similarity.
+              1 historical project with ≥65% semantic similarity.
             </p>
           </div>
         </div>

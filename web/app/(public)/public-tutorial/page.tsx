@@ -1533,7 +1533,7 @@ export default function PublicTutorialPage() {
                             Similar Problems Detected
                           </h3>
                           <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                            1 historical capstone project with ≥60% semantic similarity. Review
+                            1 historical capstone project with ≥65% semantic similarity. Review
                             these before proceeding to ensure your problem does not duplicate
                             existing work.
                           </p>
