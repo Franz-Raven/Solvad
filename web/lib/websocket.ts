@@ -4,7 +4,7 @@ import type { Notification } from '@/types/notification';
 // Fallback
 const isDev = process.env.NODE_ENV === 'development';
 const RAW_WS_URL = process.env.NEXT_PUBLIC_WS_URL || 
-  (isDev ? 'ws://localhost:8080/ws' : 'wss://solvad.onrender.com/ws');
+  (isDev ? 'ws://localhost:8080/ws' : 'wss://solvad-api.onrender.com/ws');
 
 // Helper to use ws:// for localhost and wss:// for production
 function getBrokerURL(): string {
