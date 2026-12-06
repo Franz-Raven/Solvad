@@ -18,7 +18,9 @@ const PANEL_GAP = 8;
 const VIEWPORT_MARGIN = 8;
 
 function formatRelativeTime(iso: string): string {
-  const then = new Date(iso).getTime();
+  // to indicate UTC
+  const utcIso = iso.endsWith('Z') ? iso : `${iso}Z`; 
+  const then = new Date(utcIso).getTime();
   if (Number.isNaN(then)) return '';
   const seconds = Math.max(0, Math.floor((Date.now() - then) / 1000));
   if (seconds < 60) return 'Just now';
