@@ -93,9 +93,9 @@ public class EmbeddingService {
         StringBuilder sb = new StringBuilder();
         if (problem.getTitle() != null) sb.append(problem.getTitle()).append(" ");
         if (problem.getPrimaryStatement() != null) sb.append(problem.getPrimaryStatement()).append(" ");
-        if (problem.getBackgroundContext() != null) sb.append(problem.getBackgroundContext()).append(" ");
         if (problem.getObjectives() != null) sb.append(problem.getObjectives()).append(" ");
-        if (problem.getConstraints() != null) sb.append(problem.getConstraints()).append(" ");
+        if (problem.getBackgroundContext() != null) sb.append(problem.getBackgroundContext()).append(" ");
+        //if (problem.getConstraints() != null) sb.append(problem.getConstraints()).append(" ");
         return sb.toString();
     }
 }
