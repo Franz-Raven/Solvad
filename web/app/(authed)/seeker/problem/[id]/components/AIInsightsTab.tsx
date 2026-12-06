@@ -238,7 +238,7 @@ export default function AIInsightsTab({ problemId, problemTitle }: AIInsightsTab
             </h3>
             <p className="text-sm text-gray-700">
               Found {similarProjects.length} project
-              {similarProjects.length > 1 ? "s" : ""} with ≥60% semantic
+              {similarProjects.length > 1 ? "s" : ""} with ≥65% semantic
               similarity. Press <strong>Compare</strong> on a project to see a
               side-by-side gap analysis.
             </p>
