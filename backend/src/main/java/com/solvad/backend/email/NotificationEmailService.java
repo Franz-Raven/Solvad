@@ -1,39 +1,51 @@
 package com.solvad.backend.email;
 
-import jakarta.mail.MessagingException;
+import com.google.api.client.googleapis.javanet.GoogleNetHttpTransport;
+import com.google.api.client.json.gson.GsonFactory;
+import com.google.api.services.gmail.Gmail;
+import com.google.api.services.gmail.model.Message;
+import com.google.auth.http.HttpCredentialsAdapter;
+import com.google.auth.oauth2.UserCredentials;
+import jakarta.mail.Session;
+import jakarta.mail.internet.InternetAddress;
 import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.mail.MailException;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.springframework.web.util.HtmlUtils;
 
-import java.io.UnsupportedEncodingException;
+import java.io.ByteArrayOutputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Base64;
+import java.util.Properties;
 import java.util.UUID;
 
-// Notification emails via Gmail SMTP
+// Notification emails via the Gmail API (HTTPS), same sender as the verification email
 @Service
 public class NotificationEmailService {
 
     private static final Logger log = LoggerFactory.getLogger(NotificationEmailService.class);
 
-    private final JavaMailSender mailSender;
-    private final String fromAddress;
+    private final String clientId;
+    private final String clientSecret;
+    private final String refreshToken;
+    private final String fromEmail;
     private final String frontendUrl;
 
-    public NotificationEmailService(JavaMailSender mailSender,
-                                    @Value("${spring.mail.username}") String fromAddress,
+    public NotificationEmailService(@Value("${google.client.id}") String clientId,
+                                    @Value("${google.client.secret}") String clientSecret,
+                                    @Value("${google.refresh.token}") String refreshToken,
+                                    @Value("${google.from.email}") String fromEmail,
                                     @Value("${app.frontend-url:http://localhost:3000}") String frontendUrl) {
-        this.mailSender = mailSender;
-        this.fromAddress = fromAddress;
+        this.clientId = clientId;
+        this.clientSecret = clientSecret;
+        this.refreshToken = refreshToken;
+        this.fromEmail = fromEmail;
         this.frontendUrl = frontendUrl;
     }
 
-    // true if the message was handed to the SMTP server
+    // true if Gmail accepted the message
     public boolean sendProposalDecisionEmail(String toEmail, String solverName, String problemTitle,
                                              boolean approved, UUID problemId) {
         String outcome = approved ? "approved" : "rejected";
@@ -92,20 +104,7 @@ public class NotificationEmailService {
                 outcome,
                 HtmlUtils.htmlEscape(link));
 
-        try {
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper =
-                    new MimeMessageHelper(message, false, StandardCharsets.UTF_8.name());
-            helper.setFrom(fromAddress, "Solvad");
-            helper.setTo(toEmail);
-            helper.setSubject(subject);
-            helper.setText(html, true);
-            mailSender.send(message);
-            return true;
-        } catch (MailException | MessagingException | UnsupportedEncodingException e) {
-            log.error("Notification email to {} failed for problem {}", toEmail, problemId, e);
-            return false;
-        }
+        return sendHtmlNotificationEmail(toEmail, subject, html, problemId);
     }
 
     public boolean sendSolutionDecisionEmail(String toEmail, String solverName, String problemTitle,
@@ -225,16 +224,35 @@ public class NotificationEmailService {
 
     private boolean sendHtmlNotificationEmail(String toEmail, String subject, String html, UUID problemId) {
         try {
-            MimeMessage message = mailSender.createMimeMessage();
-            MimeMessageHelper helper =
-                    new MimeMessageHelper(message, false, StandardCharsets.UTF_8.name());
-            helper.setFrom(fromAddress, "Solvad");
-            helper.setTo(toEmail);
-            helper.setSubject(subject);
-            helper.setText(html, true);
-            mailSender.send(message);
+            UserCredentials credentials = UserCredentials.newBuilder()
+                    .setClientId(clientId)
+                    .setClientSecret(clientSecret)
+                    .setRefreshToken(refreshToken)
+                    .build();
+
+            Gmail gmail = new Gmail.Builder(
+                    GoogleNetHttpTransport.newTrustedTransport(),
+                    GsonFactory.getDefaultInstance(),
+                    new HttpCredentialsAdapter(credentials))
+                    .setApplicationName("Solvad")
+                    .build();
+
+            Session session = Session.getInstance(new Properties(), null);
+            MimeMessage email = new MimeMessage(session);
+            email.setFrom(new InternetAddress(fromEmail, "Solvad", StandardCharsets.UTF_8.name()));
+            email.addRecipient(jakarta.mail.Message.RecipientType.TO, new InternetAddress(toEmail));
+            email.setSubject(subject, StandardCharsets.UTF_8.name());
+            email.setContent(html, "text/html; charset=utf-8");
+
+            ByteArrayOutputStream buffer = new ByteArrayOutputStream();
+            email.writeTo(buffer);
+
+            Message message = new Message();
+            message.setRaw(Base64.getUrlEncoder().encodeToString(buffer.toByteArray()));
+
+            gmail.users().messages().send("me", message).execute();
             return true;
-        } catch (MailException | MessagingException | UnsupportedEncodingException e) {
+        } catch (Exception e) {
             log.error("Notification email to {} failed for problem {}", toEmail, problemId, e);
             return false;
         }
